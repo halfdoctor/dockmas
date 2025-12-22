@@ -5,41 +5,25 @@ modules:
     body:
       content: |
         {
-           "jsonrpc": "2.0",
+          "jsonrpc": "2.0",
           "id": 1,
           "method": "get_addresses",
           "params": [["AU1pEsWUAadbaGQppLKLoCLXFVmfjFRDWu1wwwYqxSyUaLHHovZz"]]
         }
-
     metrics:
-      - name: massa_getadd_roll
+      - name: massa_getadd_roll_final_balance
         type: object
-        path: "{ .result[*] }"
-        labels:
-          address: "{ .address }"
+        path: "{.result[*]}"
+        help: "Final balance for address"
         values:
-          final_roll: "{ .final_roll_count }"
-          candidate_roll: "{ .candidate_roll_count }"
-          final_balance: "{ .final_balance }"
-          candidate_balance: "{ .candidate_balance }"
+          balance: "{.final_balance}"
 
-      - name: massa_getadd_cycle
+      - name: massa_getadd_roll_count
         type: object
-        path: "{ .result[*].cycle_infos[*] }"
-        labels:
-          cycle: " { .cycle }"
-          final: " { .is_final }"
+        path: "{.result[*]}"
+        help: "Roll count for address"
         values:
-          block_produit: "{ .ok_count }"
-          block_echoue: "{ .nok_count }"
-
-      - name: massa_getadd_block_created
-        type: object
-        path: "{ .result[*] }"
-        labels:
-          address: "{.created_blocks[*] }"
-        values:
-          IterationBlockCreer: 1
+          rolls: "{.final_roll_count}"
 
   get_status:
     headers:
@@ -47,50 +31,29 @@ modules:
     body:
       content: |
         {
-           "jsonrpc": "2.0",
+          "jsonrpc": "2.0",
           "id": 1,
           "method": "get_status"
         }
     metrics:
-      - name: massa_getstatus_node_infos
+      - name: massa_network_stats
         type: object
-        path: "{ .result }"
-        labels:
-          node_id: "{ .node_id }"
-          node_ip: "{ .node_ip }"
-          version: "{ .version }"
+        path: "{.result}"
+        help: "Network statistics"
         values:
-          fake: 0
+          current_cycle: "{.current_cycle}"
+          active_nodes: "{.network_stats.active_node_count}"
+          connected_nodes: "{.network_stats.in_connection_count}"
 
-      - name: massa_getstatus_network_stats
+      - name: massa_node_info
         type: object
-        path: "{ .result }"
+        path: "{.result}"
+        help: "Node information"
         labels:
-          NetworkStat: " Network Stats"
+          version: "{.version}"
+          node_id: "{.node_id}"
         values:
-          in_connection_count: "{ .network_stats.in_connection_count }"
-          out_connection_count: "{ .network_stats.out_connection_count }"
-          known_peer_count: "{ .network_stats.known_peer_count }"
-          banned_peer_count: "{ .network_stats.banned_peer_count }"
-          active_node_count: "{ .network_stats.active_node_count }"
-          current_cycle: "{ .current_cycle }"
-
-      - name: massa_getstatus_network_config
-        type: object
-        path: "{ .result }"
-        labels:
-          NetworkConfig: " Network Config"
-        values:
-          block_reward: "{ .config.block_reward }"
-          roll_price: "{ .config.roll_price }"
-          genesis_timestamp: "{ .config.genesis_timestamp }"
-          end_timestamp: "{ .config.end_timestamp }"
-          thread_count: "{ .config.thread_count }"
-          t0: "{ .config.t0 }"
-          delta_f0: "{ .config.delta_f0 }"
-          operation_validity_periods: "{ .config.operation_validity_periods }"
-          periods_per_cycle: "{ .config.periods_per_cycle }"
-          max_block_size: "{ .config.max_block_size }"
+          up: "1"
 
   get_stakers:
     headers:

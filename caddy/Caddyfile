@@ -1,31 +1,84 @@
+# Caddy configuration for local network access
+# Dynamic IP support - allowing all local network access
+
+# Grafana (Port 3000) - Local network access
 :3000 {
-    reverse_proxy grafana:3000  
+    # Allow all local networks and localhost
+    @allowed_ips {
+        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    }
+    handle @allowed_ips {
+        reverse_proxy grafana:3000
+    }
+    handle {
+        respond "Access denied - Local network access only" 403
+    }
 }
 
-:8080 {
-    basicauth /* {
-        {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
-    }    
-    reverse_proxy cadvisor:8080
-}
-
-:9090 {
+# cAdvisor (Port 18080) - Container monitoring
+:18080 {
+    # Allow all local networks and localhost
+    @allowed_ips {
+        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    }
     basicauth /* {
         {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
     }
-    reverse_proxy prometheus:9090
+    handle @allowed_ips {
+        reverse_proxy cadvisor:18080
+    }
+    handle {
+        respond "Access denied - Local network access only" 403
+    }
 }
 
+# Prometheus (Port 19090) - Metrics collection
+:19090 {
+    # Allow all local networks and localhost
+    @allowed_ips {
+        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    }
+    basicauth /* {
+        {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
+    }
+    handle @allowed_ips {
+        reverse_proxy prometheus:19090
+    }
+    handle {
+        respond "Access denied - Local network access only" 403
+    }
+}
+
+# Alertmanager (Port 9093) - Alert management
 :9093 {
+    # Allow all local networks and localhost
+    @allowed_ips {
+        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    }
     basicauth /* {
         {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
     }
-    reverse_proxy alertmanager:9093
+    handle @allowed_ips {
+        reverse_proxy alertmanager:9093
+    }
+    handle {
+        respond "Access denied - Local network access only" 403
+    }
 }
 
-:9091 {
+# Pushgateway (Port 19091) - Metrics push gateway
+:19091 {
+    # Allow all local networks and localhost
+    @allowed_ips {
+        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
+    }
     basicauth /* {
         {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
-    }    
-    reverse_proxy pushgateway:9091
+    }
+    handle @allowed_ips {
+        reverse_proxy pushgateway:19091
+    }
+    handle {
+        respond "Access denied - Local network access only" 403
+    }
 }

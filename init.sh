@@ -1,6 +1,6 @@
 #!/bin/bash
 
-NODE_IP="92.41.145.35"
+NODE_IP="92.41.146.14"
 MASSA_WALLET_ADDRESS="AU1pEsWUAadbaGQppLKLoCLXFVmfjFRDWu1wwwYqxSyUaLHHovZz"
 
 jsonExporterConfigPath="jsonexporter/config.yml"

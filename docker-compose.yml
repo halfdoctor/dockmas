@@ -20,9 +20,10 @@ services:
       - "--web.console.templates=/etc/prometheus/consoles"
       - "--storage.tsdb.retention.time=365d"
       - "--web.enable-lifecycle"
+      - "--web.listen-address=:19090"
     restart: unless-stopped
     expose:
-      - 9090
+      - 19090
     networks:
       - monitor-net
     labels:
@@ -45,7 +46,7 @@ services:
       org.label-schema.group: "monitoring"
 
   nodeexporter:
-    image: prom/node-exporter:v1.8.1
+    image: prom/node-exporter:v1.8.2
     container_name: nodeexporter
     volumes:
       - /proc:/host/proc:ro
@@ -88,9 +89,11 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       #- /cgroup:/cgroup:ro #doesn't work on MacOS only for Linux
+    command:
+      - "-port=18080"
     restart: unless-stopped
     expose:
-      - 8080
+      - 18080
     networks:
       - monitor-net
     labels:
@@ -117,25 +120,27 @@ services:
       org.label-schema.group: "monitoring"
 
   pushgateway:
-    image: prom/pushgateway:v1.8.0
+    image: prom/pushgateway:v1.11.0
     container_name: pushgateway
+    command:
+      - "--web.listen-address=:19091"
     restart: unless-stopped
     expose:
-      - 9091
+      - 19091
     networks:
       - monitor-net
     labels:
       org.label-schema.group: "monitoring"
 
   caddy:
-    image: caddy:2.7.6
+    image: caddy:2.9.1
     container_name: caddy
     ports:
       - "3000:3000"
-      - "8080:8080"
-      - "9090:9090"
+      - "18080:18080"
+      - "19090:19090"
       - "9093:9093"
-      - "9091:9091"
+      - "19091:19091"
     volumes:
       - ./caddy:/etc/caddy
     environment:
