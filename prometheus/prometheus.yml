@@ -33,59 +33,14 @@ scrape_configs:
     honor_labels: true
     static_configs:
       - targets: ["pushgateway:19091"]
-
-  - job_name: 'massa_network'
-    scrape_interval: 5s
-    metrics_path: /probe
-    params:
-      module: [network_stats]
-      target: [92.41.145.35:33035/api/v2]
-    static_configs:
-      - targets:
-          - jsonexporter:7979
-
-  - job_name: massa_natif
-    scrape_interval: 10s
-    static_configs:
-      - targets: ["92.41.145.35:31248"]
-
-  - job_name: massa_getstatus
-    scrape_interval: 10s
-    metrics_path: /probe
-    params:
-      module: [get_status]
-      target: ["92.41.145.35:33035"]
-    static_configs:
-      - targets:
-          - jsonexporter:7979
   
   - job_name: jsonexporter
     static_configs:
       - targets: ['jsonexporter:7979']
-
-  - job_name: massa_getaddresses
-    scrape_interval: 10s
-    metrics_path: /probe
-    params:
-      module: [get_addresses]
-      target: [https://mainnet.massa.net/api/v2]
-    static_configs:
-      - targets:
-          - jsonexporter:7979
   
   - job_name: 'prometheus_target'
     static_configs:
       - targets: ['prometheus-powerloom-exporter:8000']
-
-  - job_name: massa_getstakers
-    scrape_interval: 10s
-    metrics_path: /probe
-    params:
-      module: [get_stakers]
-      target: [https://mainnet.massa.net/api/v2]
-    static_configs:
-      - targets:
-          - jsonexporter:7979
 
 alerting:
   alertmanagers:
@@ -93,12 +48,3 @@ alerting:
       static_configs:
         - targets:
             - "alertmanager:9093"
-#  - job_name: 'nginx'
-#    scrape_interval: 10s
-#    static_configs:
-#      - targets: ['nginxexporter:9113']
-
-#  - job_name: 'aspnetcore'
-#    scrape_interval: 10s
-#    static_configs:
-#      - targets: ['eventlog-proxy:5000', 'eventlog:5000']
