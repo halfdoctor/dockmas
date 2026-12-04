@@ -21,7 +21,7 @@
     @allowed_ips {
         remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
     }
-    basicauth /* {
+    basic_auth {
         {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
     }
     handle @allowed_ips {
@@ -38,7 +38,7 @@
     @allowed_ips {
         remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
     }
-    basicauth /* {
+    basic_auth {
         {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
     }
     handle @allowed_ips {

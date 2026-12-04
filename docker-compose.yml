@@ -29,19 +29,26 @@ services:
       - monitor-net
     labels:
       org.label-schema.group: "monitoring"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:19090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
   nodeexporter:
     image: prom/node-exporter:v1.8.2
     container_name: nodeexporter
+    pid: host
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
-      - /:/rootfs:ro
+      - /:/rootfs:ro,rslave
     command:
       - "--path.procfs=/host/proc"
       - "--path.rootfs=/rootfs"
       - "--path.sysfs=/host/sys"
-      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc|run)($$|/)"
+      - "--collector.netdev.device-exclude=^(veth.*|br-.*|docker.*|lo)$$"
     restart: unless-stopped
     expose:
       - 9100
@@ -64,6 +71,16 @@ services:
       #- /cgroup:/cgroup:ro #doesn't work on MacOS only for Linux
     command:
       - "-port=18080"
+      - "-docker_only=true"
+      - "-store_container_labels=false"
+      - "-whitelisted_container_labels=org.label-schema.group"
+      - "-housekeeping_interval=15s"
+      - "-disable_metrics=advtcp,cpu_topology,cpuset,hugetlb,memory_numa,process,referenced_memory,resctrl,sched,tcp,udp"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:18080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
     expose:
       - 18080
@@ -75,6 +92,9 @@ services:
   grafana:
     image: grafana/grafana:11.5.1
     container_name: grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
@@ -94,6 +114,10 @@ services:
   caddy:
     image: caddy:2.9.1
     container_name: caddy
+    depends_on:
+      - grafana
+      - prometheus
+      - cadvisor
     ports:
       - "3000:3000"
       - "18080:18080"
