@@ -48,37 +48,3 @@
         respond "Access denied - Local network access only" 403
     }
 }
-
-# Alertmanager (Port 9093) - Alert management
-:9093 {
-    # Allow all local networks and localhost
-    @allowed_ips {
-        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
-    }
-    basicauth /* {
-        {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
-    }
-    handle @allowed_ips {
-        reverse_proxy alertmanager:9093
-    }
-    handle {
-        respond "Access denied - Local network access only" 403
-    }
-}
-
-# Pushgateway (Port 19091) - Metrics push gateway
-:19091 {
-    # Allow all local networks and localhost
-    @allowed_ips {
-        remote_ip 127.0.0.1 192.168.0.0/16 10.0.0.0/8 172.16.0.0/12
-    }
-    basicauth /* {
-        {$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
-    }
-    handle @allowed_ips {
-        reverse_proxy pushgateway:19091
-    }
-    handle {
-        respond "Access denied - Local network access only" 403
-    }
-}

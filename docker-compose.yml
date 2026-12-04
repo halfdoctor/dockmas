@@ -18,28 +18,13 @@ services:
       - "--storage.tsdb.path=/prometheus"
       - "--web.console.libraries=/etc/prometheus/console_libraries"
       - "--web.console.templates=/etc/prometheus/consoles"
-      - "--storage.tsdb.retention.time=365d"
+      - "--storage.tsdb.retention.time=90d"
+      - "--storage.tsdb.retention.size=10GB"
       - "--web.enable-lifecycle"
       - "--web.listen-address=:19090"
     restart: unless-stopped
     expose:
       - 19090
-    networks:
-      - monitor-net
-    labels:
-      org.label-schema.group: "monitoring"
-
-  alertmanager:
-    image: prom/alertmanager:v0.28.0
-    container_name: alertmanager
-    volumes:
-      - ./alertmanager:/etc/alertmanager
-    command:
-      - "--config.file=/etc/alertmanager/config.yml"
-      - "--storage.path=/alertmanager"
-    restart: unless-stopped
-    expose:
-      - 9093
     networks:
       - monitor-net
     labels:
@@ -64,18 +49,6 @@ services:
       - monitor-net
     labels:
       org.label-schema.group: "monitoring"
-
-  jsonexporter:
-    image: quay.io/prometheuscommunity/json-exporter
-    container_name: jsonexporter
-    volumes:
-      - ./jsonexporter/config.yml:/config.yml
-    command: --config.file=/config.yml
-    restart: unless-stopped
-    ports:
-      - 7979:7979
-    networks:
-      - monitor-net
 
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.51.0
@@ -106,7 +79,6 @@ services:
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
-      - ./grafana/grafana.ini:/etc/grafana/provisioning/grafana.ini
     environment:
       - GF_SECURITY_ADMIN_USER=${ADMIN_USER:-admin}
       - GF_SECURITY_ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
@@ -119,19 +91,6 @@ services:
     labels:
       org.label-schema.group: "monitoring"
 
-  pushgateway:
-    image: prom/pushgateway:v1.11.0
-    container_name: pushgateway
-    command:
-      - "--web.listen-address=:19091"
-    restart: unless-stopped
-    expose:
-      - 19091
-    networks:
-      - monitor-net
-    labels:
-      org.label-schema.group: "monitoring"
-
   caddy:
     image: caddy:2.9.1
     container_name: caddy
@@ -139,8 +98,6 @@ services:
       - "3000:3000"
       - "18080:18080"
       - "19090:19090"
-      - "9093:9093"
-      - "19091:19091"
     volumes:
       - ./caddy:/etc/caddy
     environment:
